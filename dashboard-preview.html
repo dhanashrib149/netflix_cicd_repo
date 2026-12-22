@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Health Dashboard by Dhanashri — Jenkins CI/CD</title>
+<style>
+  :root{
+    --bg:#04141a; --panel:#08222b; --panel2:#0b2f3a; --line:#14505e;
+    --text:#ecfeff; --muted:#8fb8c4; --green:#34d399; --blue:#2dd4bf;
+    --violet:#f59e0b; --amber:#fbbf24; --pink:#fb7185; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:
+    radial-gradient(900px 500px at 15% -10%,#0f766e66,transparent),
+    radial-gradient(800px 500px at 95% 0%,#f59e0b44,transparent),var(--bg);color:var(--text)}
+  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1240px;margin:auto;padding:26px 20px 44px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:28px;
+    background:linear-gradient(135deg,#0d9488,#f59e0b);box-shadow:0 12px 30px #0d948855}
+  h1{margin:0;font-size:clamp(24px,4vw,38px);letter-spacing:-.5px}
+  .sub{color:var(--muted);margin-top:4px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);
+    border-radius:999px;background:#06202a;color:var(--muted);font-weight:600}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px #34d39922;animation:pulse 1.8s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 10px #34d39911}}
+  button{background:linear-gradient(135deg,#0d9488,#f59e0b);color:white;border:0;border-radius:12px;
+    padding:11px 18px;font-weight:700;cursor:pointer} button:hover{filter:brightness(1.12)}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{grid-column:span 12;background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 40px #0007}
+  .kpi{grid-column:span 3}.half{grid-column:span 6}.third{grid-column:span 4}.wide{grid-column:span 8}
+  @media(max-width:900px){.kpi{grid-column:span 6}.half,.third,.wide{grid-column:span 12}}
+  @media(max-width:520px){.kpi{grid-column:span 12}}
+  .label{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .value{font-size:34px;font-weight:800;margin:8px 0 4px}.small{color:var(--muted);font-size:14px}
+  .icon{float:right;font-size:26px}.green{color:var(--green)}.blue{color:var(--blue)}
+  .violet{color:var(--violet)}.amber{color:var(--amber)}
+  h2{margin:0 0 6px;font-size:20px}.desc{color:var(--muted);margin:0 0 18px}
+  .flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:8px 2px 14px}
+  .stage{min-width:138px;flex:1;text-align:center;position:relative;padding:0 6px}
+  .stage:not(:last-child)::after{content:"➜";position:absolute;right:-11px;top:34px;color:var(--blue);font-weight:900;z-index:2}
+  .stage .bubble{width:72px;height:72px;margin:auto;border-radius:22px;display:grid;place-items:center;font-size:31px;
+    background:#06202a;border:1px solid var(--line);box-shadow:inset 0 0 0 1px #ffffff10}
+  .stage b{display:block;margin-top:10px;font-size:14px}.stage span{color:var(--green);font-size:12px;font-weight:700}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 52px;gap:12px;align-items:center;margin:13px 0}
+  .track{height:14px;background:#06202a;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--violet))}
+  .donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .donut{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(var(--green) 0 92%,var(--amber) 92% 97%,var(--pink) 97% 100%)}
+  .donut div{width:118px;height:118px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center}
+  .legend div{margin:10px 0;color:var(--muted)} .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
+  table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+  .badge{padding:4px 10px;border-radius:999px;background:#34d39922;color:var(--green);font-weight:700;font-size:12px}
+  pre{background:#050816;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;color:#a5f3fc;min-height:150px}
+  footer{color:var(--muted);text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" title="Dhanashri">DB</div>
+      <div>
+        <h1>DevOps Health Dashboard</h1>
+        <div class="sub" style="color:var(--amber);font-weight:700">by Dhanashri · Cloud &amp; DevOps Engineer</div>
+        <div class="sub">GitHub → Jenkins → Maven → SonarQube → Docker Hub → Kubernetes</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="pill"><span class="dot"></span><span id="liveStatus">Checking live status…</span></span>
+      <button onclick="refreshAll()">↻ Refresh</button>
+    </div>
+  </header>
+
+  <section class="grid">
+    <div class="card kpi"><span class="icon">💚</span><div class="label">Application Status</div>
+      <div class="value green" id="kpiStatus">UP</div><div class="small" id="kpiTime">Waiting for /health…</div></div>
+    <div class="card kpi"><span class="icon">🏷️</span><div class="label">Version</div>
+      <div class="value blue" id="kpiVersion">1.2.0</div><div class="small">Spring Boot · Java 17</div></div>
+    <div class="card kpi"><span class="icon">☸️</span><div class="label">Environment</div>
+      <div class="value violet" id="kpiEnv" style="font-size:27px;padding-top:7px">kubernetes</div>
+      <div class="small">2 replicas · NodePort 30081</div></div>
+    <div class="card kpi"><span class="icon">⏱️</span><div class="label">Uptime</div>
+      <div class="value amber" id="kpiUptime">—</div><div class="small" id="kpiHost">Hostname loading…</div></div>
+
+    <div class="card">
+      <h2>🔄 CI/CD Pipeline</h2>
+      <p class="desc">Every push to GitHub runs these 7 stages automatically. If any stage fails, the old version keeps running.</p>
+      <div class="flow" id="pipelineFlow"></div>
+    </div>
+
+    <div class="card wide">
+      <h2>📊 Pipeline Stage Time</h2>
+      <p class="desc">Typical stage duration for this project (illustrative).</p>
+      <div id="bars"></div>
+    </div>
+
+    <div class="card third">
+      <h2>🎯 Quality Snapshot</h2>
+      <p class="desc">SonarQube + tests at a glance (illustrative).</p>
+      <div class="donut-wrap">
+        <div class="donut"><div><div><b style="font-size:30px">92%</b><br><span class="small">healthy</span></div></div></div>
+        <div class="legend">
+          <div><span class="sw" style="background:var(--green)"></span>Passed checks</div>
+          <div><span class="sw" style="background:var(--amber)"></span>Warnings</div>
+          <div><span class="sw" style="background:var(--pink)"></span>To review</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card half">
+      <h2>🧭 Live API Endpoints</h2>
+      <p class="desc">Click any endpoint — these are real, working APIs of this app.</p>
+      <table>
+        <tr><th>Endpoint</th><th>Purpose</th><th>Status</th></tr>
+        <tr><td><a href="/health">/health</a></td><td>Kubernetes probes</td><td><span class="badge">LIVE</span></td></tr>
+        <tr><td><a href="/api/info">/api/info</a></td><td>Runtime &amp; system info</td><td><span class="badge">LIVE</span></td></tr>
+        <tr><td><a href="/api/pipeline">/api/pipeline</a></td><td>Pipeline stages</td><td><span class="badge">LIVE</span></td></tr>
+        <tr><td><a href="/actuator/health">/actuator/health</a></td><td>Spring Boot Actuator</td><td><span class="badge">LIVE</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card half">
+      <h2>🖥️ Live System Info</h2>
+      <p class="desc">Fetched live from <code>/api/info</code> every 15 seconds.</p>
+      <pre id="jsonBox">Loading…</pre>
+    </div>
+
+    <div class="card third"><div class="label">🐳 Docker</div><div class="value" style="font-size:24px">Versioned Images</div>
+      <p class="small">Every build pushes <b>:BUILD_NUMBER</b> + <b>:latest</b>. Rollback = redeploy an older tag.</p></div>
+    <div class="card third"><div class="label">🔍 SonarQube</div><div class="value" style="font-size:24px">Code Quality Gate</div>
+      <p class="small">Static analysis runs before the Docker image is built, so bad code never ships.</p></div>
+    <div class="card third"><div class="label">☸️ Kubernetes</div><div class="value" style="font-size:24px">Self-Healing Pods</div>
+      <p class="small">Readiness + liveness probes on <b>/health</b>, resource limits, rolling updates.</p></div>
+  
+    <div class="card">
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <div class="logo" style="width:72px;height:72px;border-radius:50%;font-size:26px;font-weight:800">DB</div>
+        <div style="flex:1;min-width:240px">
+          <h2 style="margin:0">Dhanashri</h2>
+          <p class="desc" style="margin:4px 0 10px">Cloud &amp; DevOps Engineer · Pune, India · AWS Solutions Architect – Associate track</p>
+          <div>
+            <span class="badge">AWS</span> <span class="badge">Docker</span> <span class="badge">Kubernetes</span>
+            <span class="badge">Jenkins</span> <span class="badge">Terraform</span> <span class="badge">ECS / ECR</span>
+            <span class="badge">GitHub Actions</span> <span class="badge">SonarQube</span>
+          </div>
+        </div>
+        <div class="small">Project: <b>DevOps Health Dashboard</b><br>
+        Pipeline: Jenkins CI/CD<br>Deployment: Kubernetes</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>DevOps Health Dashboard · Built by Dhanashri with Spring Boot, Jenkins, Docker &amp; Kubernetes · <span id="year"></span></footer>
+</div>
+
+<script>
+const stages=[
+  ["🐙","Git Checkout"],["🧩","Code Compile"],["🔍","SonarQube Analysis"],
+  ["🧪","Build and Test"],["🐳","Docker Build"],["📦","Push to Docker Hub"],["☸️","Deploy to Kubernetes"]];
+document.getElementById('pipelineFlow').innerHTML=stages.map(s=>
+  `<div class="stage"><div class="bubble">${s[0]}</div><b>${s[1]}</b><span>✓ PASSED</span></div>`).join('');
+
+const bars=[["Git Checkout",8],["Code Compile",32],["SonarQube",45],["Build & Test",58],
+  ["Docker Build",40],["Docker Push",36],["K8s Deploy",28]];
+const max=Math.max(...bars.map(b=>b[1]));
+document.getElementById('bars').innerHTML=bars.map(b=>
+  `<div class="bar-row"><span>${b[0]}</span><div class="track"><div class="fill" style="width:${b[1]/max*100}%"></div></div><b>${b[1]}s</b></div>`).join('');
+
+document.getElementById('year').textContent=new Date().getFullYear();
+
+function fmtUptime(s){ if(s==null) return '—';
+  if(s<60) return s+'s'; if(s<3600) return Math.floor(s/60)+'m '+(s%60)+'s';
+  return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'; }
+
+async function getJson(url){ const r=await fetch(url); if(!r.ok) throw new Error(url); return r.json(); }
+
+async function refreshAll(){
+  try{
+    const [health,info]=await Promise.all([getJson('/health'),getJson('/api/info')]);
+    document.getElementById('liveStatus').textContent='Live · '+health.status;
+    document.getElementById('kpiStatus').textContent=health.status;
+    document.getElementById('kpiVersion').textContent=health.version;
+    document.getElementById('kpiEnv').textContent=health.environment;
+    document.getElementById('kpiTime').textContent='Checked '+new Date(health.timestamp).toLocaleTimeString();
+    document.getElementById('kpiUptime').textContent=fmtUptime(info.uptimeSeconds);
+    document.getElementById('kpiHost').textContent='Host: '+info.hostname+' · Java '+info.javaVersion;
+    document.getElementById('jsonBox').textContent=JSON.stringify(info,null,2);
+  }catch(e){
+    // Preview mode: opened as a local file, so show sample data.
+    document.getElementById('liveStatus').textContent='Preview mode · sample data';
+    document.getElementById('kpiTime').textContent='Deploy the app to see live data';
+    document.getElementById('kpiUptime').textContent='12m 34s';
+    document.getElementById('kpiHost').textContent='Host: preview · Java 17';
+    document.getElementById('jsonBox').textContent=JSON.stringify({
+      application:"DevOps Health Dashboard",version:"1.2.0",environment:"kubernetes",
+      hostname:"preview",javaVersion:"17",uptimeSeconds:754,availableProcessors:2,maxMemoryMb:512
+    },null,2);
+  }
+}
+refreshAll();
+setInterval(refreshAll,15000);
+</script>
+</body>
+</html>

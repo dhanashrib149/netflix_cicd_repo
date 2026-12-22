@@ -1,0 +1,51 @@
+DEVOPS HEALTH DASHBOARD - JENKINS CI/CD PROJECT
+================================================
+
+ALL FILES ARE INCLUDED. Nothing is missing.
+Some files are inside folders - this is the correct Java/Maven structure.
+
+WHERE IS EVERYTHING?
+--------------------
+Jenkinsfile                  <- Jenkins CI/CD pipeline (7 stages)
+Dockerfile                   <- Docker image build file
+pom.xml                      <- Maven project file (shown as "pom" in Windows)
+sonar-project.properties     <- SonarQube settings
+dashboard-preview.html       <- Double-click to preview the dashboard
+README.md                    <- Project overview
+
+src/main/java/com/dhanashri/healthdashboard/
+    DevOpsHealthDashboardApplication.java   <- Main Spring Boot app
+    DashboardController.java                <- /health, /api/info, /api/pipeline APIs
+
+src/main/resources/
+    application.properties                  <- App settings, port 8080
+    static/index.html                       <- Attractive dashboard page
+
+src/test/java/com/dhanashri/healthdashboard/
+    DashboardControllerTest.java            <- JUnit tests
+
+k8s/deployment.yaml          <- Kubernetes Deployment + Service (NodePort 30081)
+scripts/setup-jenkins-server.sh    <- Install JDK, Jenkins, Maven, Docker, SonarQube
+scripts/install-kubernetes.sh      <- Install single-node Kubernetes
+docs/STEPS.md                      <- Full step-by-step document
+docs/DevOps-Health-Dashboard-CICD-Steps.docx  <- Same steps in Word
+
+HOW TO RUN LOCALLY (Windows)
+----------------------------
+1. Install Java 17+ and Maven.
+2. Open Command Prompt in this folder.
+3. Run:  mvn clean package
+4. Run:  java -jar target\devops-health-dashboard.jar
+5. Open: http://localhost:8080/
+
+HOW TO DO THE JENKINS CI/CD PROJECT
+-----------------------------------
+1. Replace YOUR_DOCKERHUB_USERNAME in Jenkinsfile and k8s/deployment.yaml
+   with your Docker Hub username.
+2. Push this folder to your GitHub repository.
+3. Follow docs/STEPS.md step by step:
+   EC2 -> Jenkins -> Maven -> SonarQube -> Docker Hub -> Kubernetes.
+4. Jenkins names must match exactly:
+   Tools: jdk, maven3, sonar-scanner
+   SonarQube server: SonarQube
+   Credentials: dockerhub-credentials, kubeconfig
